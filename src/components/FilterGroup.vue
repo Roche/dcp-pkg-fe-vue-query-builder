@@ -2,7 +2,8 @@
     <div class="filter-group p-2 border rounded mt-2">
         <div class="flex justify-between items-center gap-2 mb-2">
             <v-select v-model="localNode.operator" density="compact" :items="groupOptions"
-                :label="t(`${translationPrefix}filter.label.groupOperator`)" hide-details />
+                :label="t(`${translationPrefix}filter.label.groupOperator`)" hide-details
+                @update:modelValue="emitUpdate" />
 
             <v-tooltip :text="t(`${translationPrefix}filter.label.add-condition`)" location="top">
                 <template #activator="{ props: tooltipProps }">
@@ -48,6 +49,7 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue';
 import FilterCondition from '@/components/FilterCondition.vue';
+import { DcpTextButton } from '@open-dcp/vue-basic-components';
 import { useI18n } from 'vue-i18n';
 import { useTranslationPrefix } from '@/composables/useTranslationPrefix';
 import type { PropType } from 'vue';
@@ -95,15 +97,10 @@ watch(() => props.node, (val) => {
     }));
 });
 
-watch(
-    () => localNode.value?.operator,
-    () => {
-        if (localNode.value) emitUpdate();
-    }
-);
-
+// Emit a copy: handing out the internal reactive object would let the parent's model and this
+// component's local state share (and silently mutate) the same object.
 function emitUpdate() {
-    emit('update', localNode.value);
+    emit('update', JSON.parse(JSON.stringify(localNode.value)));
 }
 
 function addCondition() {
